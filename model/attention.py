@@ -57,3 +57,11 @@ if __name__ == "__main__":
 
     with torch.no_grad():
         q = attn.query(dummy_x)
+        k = attn.key(dummy_x)
+        scores = (q @ k.transpose(-2, -1)) / math.sqrt(128)
+        scores = scores.masked_fill(attn.mask == 0, float("-inf"))
+        weights = F.softmax(scores, dim=-1)
+
+        future_weights = torch.triu(weights[0], diagonal=1)
+        print("Max future weight (should be 0.0):", future_weights.max().item())
+        print("Row 0 sum (should be 1.0):", round(weights[0, 0].sum().item(), 4))
