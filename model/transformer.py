@@ -1,6 +1,6 @@
 import torch
 import torch.nn as nn
-from attention import CausalSelfAttention
+from attention import MultiHeadCausalSelfAttention
 
 
 class MLP(nn.Module):
@@ -18,11 +18,11 @@ class MLP(nn.Module):
 
 
 class TransformerBlock(nn.Module):
-    def __init__(self, n_embd=128, context_length=64, dropout=0.1):
+    def __init__(self, n_embd=128, n_head=4, context_length=64, dropout=0.1):
         super().__init__()
         self.ln1 = nn.LayerNorm(n_embd)
-        self.attn = CausalSelfAttention(
-            n_embd=n_embd, context_length=context_length, dropout=dropout
+        self.attn = MultiHeadCausalSelfAttention(
+            n_embd=n_embd, n_head=n_head, context_length=context_length, dropout=dropout
         )
         self.ln2 = nn.LayerNorm(n_embd)
         self.mlp = MLP(n_embd=n_embd, dropout=dropout)
