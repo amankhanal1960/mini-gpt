@@ -1,6 +1,6 @@
 import torch
 import torch.nn as nn
-from attention import MultiHeadCausalSelfAttention
+from model.attention import MultiHeadCausalSelfAttention
 
 
 class MLP(nn.Module):

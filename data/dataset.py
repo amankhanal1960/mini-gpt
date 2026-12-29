@@ -27,10 +27,7 @@ class GPTDataset(Dataset):
         return torch.from_numpy(x).long(), torch.from_numpy(y).long()
 
 
-if __name__ == "__main__":
-    context_length = 64
-    stride = 64
-    batch_size = 32
+def create_dataloaders(context_length=64, stride=64, batch_size=32):
 
     train_stream = np.fromfile("data/processed/train.bin", dtype=np.uint16).astype(
         np.int64
@@ -45,12 +42,7 @@ if __name__ == "__main__":
         train_ds, batch_size=batch_size, shuffle=True, drop_last=True
     )
     val_loader = DataLoader(
-        val_ds, batch_size=batch_size, shuffle=False, drop_last=True
+        val_ds, batch_size=batch_size, shuffle=False, drop_last=False
     )
 
-    for x, y in train_loader:
-        print(x.shape, y.shape)
-        break
-    print(f"Train windows: {len(train_ds):,} | Val windows: {len(val_ds):,}")
-    print(f"x: {tuple(x.shape)} {x.dtype} | y: {tuple(y.shape)} {y.dtype}")
-    print("Shift check:", torch.equal(y[:, :-1], x[:, 1:]))
+    return train_loader, val_loader

@@ -1,41 +1,31 @@
 import json
-import random
 from pathlib import Path
 from datasets import load_dataset
 
-dataset = load_dataset("roneneldan/TinyStories", split="train", streaming=True)
 
-stories = []
-
-for example in dataset:
-    story = example["text"].strip()
-    if story:
-        stories.append(story)
-        if len(stories) == 20000:
-            break
-print("Total stories collected:", len(stories))
-
-random.Random(42).shuffle(stories)
-split_index = int(len(stories) * 0.9)
-train_stories = stories[:split_index]
-val_stories = stories[split_index:]
-
-print("Train stories:", len(train_stories))
-print("Val stories:", len(val_stories))
-
-
-# helper function to save as JSONL
-def save_jsonl(items, filepath):
+def save_split_jsonl(split_name, filepath):
+    ds = load_dataset("roneneldan/TinyStories", split=split_name)
     filepath = Path(filepath)
     filepath.parent.mkdir(parents=True, exist_ok=True)
+
+    count = 0
+    first_story = None
+
     with filepath.open("w", encoding="utf-8") as f:
-        for text in items:
-            json_line = json.dumps({"text": text}, ensure_ascii=False)
-            f.write(json_line + "\n")
+        for example in ds:
+            text = example["text"].strip()
+            if text:
+                if first_story is None:
+                    first_story = text
+                f.write(json.dumps({"text": text}, ensure_ascii=False) + "\n")
+                count += 1
+
+    print(f"Saved {count:,} stories to {filepath}")
+    return first_story
 
 
-save_jsonl(train_stories, "data/raw/train.jsonl")
-save_jsonl(val_stories, "data/raw/val.jsonl")
+first_train = save_split_jsonl("train", "data/raw/train.jsonl")
+first_val = save_split_jsonl("validation", "data/raw/val.jsonl")
 
-print("\nFirst train story:\n", train_stories[0])
-print("\nFirst val story:\n", val_stories[0])
+print("\nFirst train story:\n", first_train)
+print("\nFirst val story:\n", first_val)

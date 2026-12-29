@@ -2,8 +2,8 @@ from sympy import N
 import torch
 import torch.nn as nn
 
-from embeddings import GPTEmbeddings
-from transformer import TransformerBlock
+from model.embeddings import GPTEmbeddings
+from model.transformer import TransformerBlock
 
 
 class GPTLanguageModel(nn.Module):
