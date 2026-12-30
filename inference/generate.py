@@ -87,7 +87,7 @@ def generate(model, idx, max_new_tokens=200, temperature=0.8, top_k=40, eos_id=N
 
 
 # Generate a story
-prompt = "Max here is a very cool boy, he is always dancing"
+prompt = "Lily and Tom were playing in the park."
 
 encoded = tokenizer.encode(prompt).ids
 
