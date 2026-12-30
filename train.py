@@ -1,3 +1,5 @@
+# %%
+
 from pathlib import Path
 import numpy as np
 import torch
@@ -9,7 +11,7 @@ from tqdm import tqdm
 batch_size = 16
 context_length = 128
 num_epochs = 10
-max_steps = 20_000
+max_steps = 75_000
 eval_interval = 1000
 eval_batches = 100
 log_interval = 200
@@ -24,9 +26,9 @@ train_loader, val_loader = create_dataloaders(
 model_config = {
     "vocab_size": 2048,
     "context_length": context_length,
-    "n_embd": 192,
-    "n_head": 6,
-    "n_layer": 4,
+    "n_embd": 256,
+    "n_head": 8,
+    "n_layer": 6,
     "dropout": 0.1,
 }
 model = GPTLanguageModel(**model_config).to(device)
@@ -34,7 +36,7 @@ model = GPTLanguageModel(**model_config).to(device)
 criterion = nn.CrossEntropyLoss()
 optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.01)
 
-checkpoint_dir = Path("checkpoints/gpt_2")
+checkpoint_dir = Path("checkpoints/gpt_3")
 checkpoint_dir.mkdir(parents=True, exist_ok=True)
 
 print("Device:", device)
